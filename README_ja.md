@@ -15,30 +15,51 @@ Obsidian の `lean-canvas` コードブロックに YAML を書くと、リー�
 title: "Lean Canvas Obsidian Plugin"
 blocks:
   problem:
-    - text: "小さなキャンバスの枠に収まるよう手でレイアウトするのが面倒"
-  existing_alternatives:
-    - text: "Miro や Figma で描く"
+    items:
+      - "小さなキャンバスの枠に収まるよう手でレイアウトするのが面倒"
+    existing_alternatives:
+      - "Miro や Figma で描く"
   solution:
-    - text: "Obsidian の内部リンクに対応した、決定的な YAML レンダラー"
+    items:
+      - "Obsidian の内部リンクに対応した、決定的な YAML レンダラー"
   key_metrics:
-    - text: "週あたりのインストール数"
+    items:
+      - "週あたりのインストール数"
   unique_value_proposition:
-    text: "YAML を書けば、すぐにリーンキャンバスが描ける"
-    high_level_concept: "Obsidian の中で、テキストで書く Strategyzer"
+    items:
+      - "YAML を書けば、すぐにリーンキャンバスが描ける"
+    high_level_concept:
+      - "Obsidian の中で、テキストで書く Strategyzer"
   unfair_advantage:
-    - text: "既存の図解プラグインと Agent Skill の連携"
+    items:
+      - "既存の図解プラグインと Agent Skill の連携"
   channels:
-    - text: "Obsidian コミュニティプラグイン"
+    items:
+      - "Obsidian コミュニティプラグイン"
   customer_segments:
-    - text: "Obsidian で考える PM や個人開発者"
-  early_adopters:
-    - text: "すでに Obsidian で計画を立てている一人起業家"
+    items:
+      - "Obsidian で考える PM や個人開発者"
+    early_adopters:
+      - "すでに Obsidian で計画を立てている一人起業家"
   cost_structure:
-    - text: "開発時間"
+    items:
+      - "開発時間"
   revenue_streams:
-    - text: "スポンサーと寄付"
+    items:
+      - "スポンサーと寄付"
 ```
 ````
+
+各枠の項目は `items:` の下に並べます。項目は文字列で書き、`status`（`unverified` / `testing` / `validated` / `invalidated`）や `risk` を付けたいときは `text:` を使ったマップにします。
+
+```yaml
+  problem:
+    items:
+      - 確認に時間がかかる
+      - text: 引き継ぎで情報が抜ける
+        status: testing
+        risk: high
+```
 
 YAML の値を囲む引用符は省略できます。項目の中で明示的に改行したいときは `|` を使います。
 
@@ -46,13 +67,13 @@ YAML の値を囲む引用符は省略できます。項目の中で明示的に
 
 `problem`、`solution`、`key_metrics`、`unique_value_proposition`、`unfair_advantage`、`channels`、`customer_segments`、`cost_structure`、`revenue_streams`
 
-3 つの枠にはサブ領域があり、印刷用のワークシートと同じく、枠の下端に破線で区切って描きます。
+3 つの枠にはサブ領域もあり、印刷用のワークシートと同じく、枠の下端に破線で区切って描きます。サブ領域の項目は `items:` の隣に書きます。
 
-- Problem の下の `existing_alternatives`: その課題が今どう解決されているか。`problem` と並べてリストで書きます。
-- Unique Value Proposition の下の `high_level_concept`: 「Y にとっての X」というたとえ。`unique_value_proposition` の中に書きます。
-- Customer Segments の下の `early_adopters`: いま最も強く課題を感じている人。`customer_segments` と並べてリストで書きます。
+- `problem.existing_alternatives`: その課題が今どう解決されているか。
+- `unique_value_proposition.high_level_concept`: 「Y にとっての X」というたとえ。
+- `customer_segments.early_adopters`: いま最も強く課題を感じている人。
 
-3 つともなくてもかまいません。2 つのリストの項目にも、ほかの項目と同じく `status` と `risk` を付けられます。
+サブ領域はなくてもかまいません。サブ領域の項目にも、ほかの項目と同じく `status` と `risk` を付けられます。省略形として、サブ領域のない枠は `items:` を書かずにリストだけでも書けます。
 
 書く順番は、挿入されるテンプレートのコメントの番号がおすすめです。キーを書く順番は、枠の位置に影響しません。
 

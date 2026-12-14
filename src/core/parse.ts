@@ -42,7 +42,12 @@ export function quoteRiskyScalars(source: string): string {
     /^([ \t]*(?:- +)?(?:text|headline|high_level_concept|defensibility|acquisition|activation|retention|monetization_model|pricing|lifetime_value_estimate):[ \t]+)(?!["'|])([*&!].*)$/gm,
     (_, head: string, value: string) => `${head}${quote(value)}`,
   );
-  return field.replace(/^([ \t]*- +)(?!["'|])([*&!].*)$/gm, (_, head: string, value: string) => `${head}${quote(value)}`);
+  // `text: Note: more` is a nested mapping to YAML; a text value is always one string, so quote it.
+  const colon = field.replace(
+    /^([ \t]*(?:- +)?(?:text|headline|high_level_concept):[ \t]+)(?!["'|>#])(.*?:[ \t].*?)([ \t]+#.*)?[ \t]*$/gm,
+    (_, head: string, value: string, comment = "") => `${head}${quote(value)}${comment}`,
+  );
+  return colon.replace(/^([ \t]*- +)(?!["'|])([*&!].*)$/gm, (_, head: string, value: string) => `${head}${quote(value)}`);
 }
 
 export function quoteLeadingWikiLinks(source: string): string {

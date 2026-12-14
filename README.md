@@ -15,30 +15,51 @@ Write a fenced block whose language is `lean-canvas`:
 title: "Lean Canvas Obsidian Plugin"
 blocks:
   problem:
-    - text: "Manual layout fitting inside small canvas boxes is tedious"
-  existing_alternatives:
-    - text: "Draw it in Miro or Figma"
+    items:
+      - "Manual layout fitting inside small canvas boxes is tedious"
+    existing_alternatives:
+      - "Draw it in Miro or Figma"
   solution:
-    - text: "Deterministic YAML renderer with Obsidian internal links"
+    items:
+      - "Deterministic YAML renderer with Obsidian internal links"
   key_metrics:
-    - text: "Weekly installs"
+    items:
+      - "Weekly installs"
   unique_value_proposition:
-    text: "Write YAML and instantly render a Lean Canvas"
-    high_level_concept: "Text-driven Strategyzer inside Obsidian"
+    items:
+      - "Write YAML and instantly render a Lean Canvas"
+    high_level_concept:
+      - "Text-driven Strategyzer inside Obsidian"
   unfair_advantage:
-    - text: "Existing diagram plugin plus the Agent Skill ecosystem"
+    items:
+      - "Existing diagram plugin plus the Agent Skill ecosystem"
   channels:
-    - text: "Obsidian Community Plugins"
+    items:
+      - "Obsidian Community Plugins"
   customer_segments:
-    - text: "PMs and indie developers who think in Obsidian"
-  early_adopters:
-    - text: "Solo founders who already plan in Obsidian"
+    items:
+      - "PMs and indie developers who think in Obsidian"
+    early_adopters:
+      - "Solo founders who already plan in Obsidian"
   cost_structure:
-    - text: "Development time"
+    items:
+      - "Development time"
   revenue_streams:
-    - text: "Sponsorships and donations"
+    items:
+      - "Sponsorships and donations"
 ```
 ````
+
+Each box lists its items under `items:`. An item is a string, or a map with `text:` when you want to add `status` (`unverified` / `testing` / `validated` / `invalidated`) and `risk`:
+
+```yaml
+  problem:
+    items:
+      - Slow reviews
+      - text: Hand-offs get lost
+        status: testing
+        risk: high
+```
 
 Quotes around YAML values are optional. Use `|` when an item needs explicit line breaks.
 
@@ -46,13 +67,13 @@ The nine keys are placed by name, left to right and top to bottom:
 
 `problem`, `solution`, `key_metrics`, `unique_value_proposition`, `unfair_advantage`, `channels`, `customer_segments`, `cost_structure`, `revenue_streams`.
 
-Three boxes have a sub-area, drawn at the bottom of the box under a dashed line, as on the printed worksheet:
+Three boxes also have a sub-area, drawn at the bottom of the box under a dashed line, as on the printed worksheet. Write the sub-area's items beside `items:`:
 
-- `existing_alternatives` under Problem: how the problem is solved today. A list, written beside `problem`.
-- `high_level_concept` under Unique Value Proposition: the "X for Y" analogy. Written inside `unique_value_proposition`.
-- `early_adopters` under Customer Segments: who feels the problem most today. A list, written beside `customer_segments`.
+- `problem.existing_alternatives`: how the problem is solved today.
+- `unique_value_proposition.high_level_concept`: the "X for Y" analogy.
+- `customer_segments.early_adopters`: who feels the problem most today.
 
-All three are optional. Items in the two lists take `status` and `risk` like any other item.
+Sub-areas are optional, and their items take `status` and `risk` like any other item. As a shorthand, a box without a sub-area can also be written as a plain list, without `items:`.
 
 Recommended writing order is the comment numbers in the inserted template. Slot position does not depend on key order.
 

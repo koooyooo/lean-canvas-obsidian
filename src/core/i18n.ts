@@ -116,38 +116,48 @@ skin: note
 blocks:
   # 1. Problem [Left column, top & bottom]
   problem:
-    - text: Top problem
-      status: unverified # unverified | testing | validated | invalidated
-      risk: medium
-  existing_alternatives:
-    - text: How this is solved today
+    items:
+      - text: Top problem
+        status: unverified # unverified | testing | validated | invalidated
+        risk: medium
+    existing_alternatives:
+      - How this is solved today
   # 4. Solution [Middle-left, top]
   solution:
-    - text: Simplest solution for the top problem
+    items:
+      - Simplest solution for the top problem
   # 8. Key Metrics [Middle-left, bottom]
   key_metrics:
-    - text: Key metric
+    items:
+      - Key metric
   # 3. Unique Value Proposition [Center, top & bottom]
   unique_value_proposition:
-    text: Promise that makes this worth attention
-    high_level_concept: X for Y
+    items:
+      - Promise that makes this worth attention
+    high_level_concept:
+      - X for Y
   # 9. Unfair Advantage [Middle-right, top]
   unfair_advantage:
-    - text: Advantage that is hard to copy or buy
+    items:
+      - Advantage that is hard to copy or buy
   # 5. Channels [Middle-right, bottom]
   channels:
-    - text: Path to early adopters
+    items:
+      - Path to early adopters
   # 2. Customer Segments [Right column, top & bottom]
   customer_segments:
-    - text: Target customer
-      status: unverified
-      risk: medium
-  early_adopters:
-    - text: Who feels the problem most today
+    items:
+      - text: Target customer
+        status: unverified
+        risk: medium
+    early_adopters:
+      - Who feels the problem most today
   # 7. Cost Structure [Bottom-left]
   cost_structure:
-    - text: Main cost
+    items:
+      - Main cost
   # 6. Revenue Streams [Bottom-right]
   revenue_streams:
-    - text: How this makes money`;
+    items:
+      - How this makes money`;
 }

@@ -83,6 +83,84 @@ describe("parseLeanCanvas", () => {
     expect(diagnostics).toEqual([]);
   });
 
+  it("reads sub-areas nested in their box, each as a list of items", () => {
+    const { doc, diagnostics } = parseLeanCanvas(`blocks:
+  problem:
+    items:
+      - text: Slow reviews
+    existing_alternatives:
+      - text: Email threads
+        status: validated
+      - Spreadsheets
+  unique_value_proposition:
+    items:
+      - text: Review in minutes
+    high_level_concept:
+      - text: GitHub for contracts
+      - text: Figma comments for PDFs
+  customer_segments:
+    items:
+      - text: Legal teams
+    early_adopters:
+      - text: In-house counsel at startups
+  solution:
+    items:
+      - text: Inline comments
+`);
+    expect(diagnostics).toEqual([]);
+    expect(doc?.slots.problem.items).toEqual([{ text: "Slow reviews" }]);
+    expect(doc?.slots.problem.sub).toEqual({
+      key: "existing_alternatives",
+      items: [{ text: "Email threads", status: "validated" }, { text: "Spreadsheets" }],
+    });
+    expect(doc?.slots.unique_value_proposition.items).toEqual([{ text: "Review in minutes" }]);
+    expect(doc?.slots.unique_value_proposition.sub?.items.map((i) => i.text)).toEqual([
+      "GitHub for contracts",
+      "Figma comments for PDFs",
+    ]);
+    expect(doc?.slots.customer_segments.sub?.items[0].text).toBe("In-house counsel at startups");
+    expect(doc?.slots.solution.items[0].text).toBe("Inline comments");
+  });
+
+  it("keeps a colon inside an item as part of its text", () => {
+    const { doc, diagnostics } = parseLeanCanvas(`blocks:
+  problem:
+    items:
+      - Note: reviews are slow
+      - text: Ratio 3: 1 is too high # a YAML comment
+        status: testing
+      - [[Interviews]]: hand-offs get lost
+`);
+    expect(diagnostics).toEqual([]);
+    expect(doc?.slots.problem.items).toEqual([
+      { text: "Note: reviews are slow" },
+      { text: "Ratio 3: 1 is too high", status: "testing" },
+      { text: "[[Interviews]]: hand-offs get lost" },
+    ]);
+  });
+
+  it("still reads the earlier sibling and single-text forms, and flags stray keys", () => {
+    const { doc, diagnostics } = parseLeanCanvas(`blocks:
+  problem:
+    - text: Slow reviews
+  existing_alternatives:
+    - text: Email threads
+  unique_value_proposition:
+    text: Review in minutes
+    high_level_concept: GitHub for contracts
+  customer_segments:
+    items:
+      - text: Legal teams
+    early_adopter:
+      - text: typo
+`);
+    expect(doc?.slots.problem.sub?.items[0].text).toBe("Email threads");
+    expect(doc?.slots.unique_value_proposition.items[0].text).toBe("Review in minutes");
+    expect(doc?.slots.unique_value_proposition.sub?.items[0].text).toBe("GitHub for contracts");
+    expect(doc?.slots.customer_segments.sub).toBeUndefined();
+    expect(diagnostics.map((d) => d.message)).toEqual([expect.stringContaining("customer_segments.early_adopter")]);
+  });
+
   it("keeps line breaks from YAML block scalars", () => {
     const { doc, diagnostics } = parseLeanCanvas(`blocks:
   problem:

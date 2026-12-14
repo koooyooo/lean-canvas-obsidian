@@ -30,7 +30,6 @@ const SKILL_TOP = new Set([
   "review_investor",
 ]);
 const ITEM_KEYS = new Set(["text", "status", "risk"]);
-const UVP_KEYS = new Set(["text", "high_level_concept", "headline"]);
 
 function emptySlots(): Record<SlotKey, SlotContent> {
   return {
@@ -179,19 +178,40 @@ function fillNative(
       diagnostics.push({ severity: "warning", message: t.unknownKey(key) });
     }
   }
-  for (const key of SLOT_KEYS) {
-    if (key === "unique_value_proposition") {
-      doc.slots[key] = readUvp(map[key], diagnostics, t);
-    } else {
-      doc.slots[key] = { items: readNativeItems(map[key], key, diagnostics, t) };
-    }
-  }
-  // Existing alternatives and early adopters sit beside their box in `blocks:`, as lists like any other.
-  for (const sub of SUB_KEYS) {
-    if (sub === "high_level_concept" || map[sub] === undefined) continue;
+  for (const key of SLOT_KEYS) doc.slots[key] = readBox(map[key], key, diagnostics, t);
+  // Earlier versions put existing_alternatives / early_adopters beside their box; still read them there.
+  for (const sub of ["existing_alternatives", "early_adopters"] as const) {
     const slot = SUB_SLOT[sub];
+    if (map[sub] === undefined || doc.slots[slot].sub) continue;
     doc.slots[slot] = withSub(doc.slots[slot].items, sub, readNativeItems(map[sub], sub, diagnostics, t));
   }
+}
+
+/** The sub-area each box may hold: existing_alternatives in problem, and so on. */
+const BOX_SUB: Partial<Record<SlotKey, SubKey>> = Object.fromEntries(SUB_KEYS.map((sub) => [SUB_SLOT[sub], sub]));
+
+/**
+ * A box is a list of items, or a map with `items:` and, for the three boxes that have one, its sub-area:
+ * `problem: { items, existing_alternatives }`, `unique_value_proposition: { items, high_level_concept }`,
+ * `customer_segments: { items, early_adopters }`. The promise also takes a single `text:` (or `headline:`).
+ */
+function readBox(value: unknown, key: SlotKey, diagnostics: Diagnostic[], t: ParseMessages): SlotContent {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { items: readNativeItems(value, key, diagnostics, t) };
+  }
+  const rec = value as Record<string, unknown>;
+  const sub = BOX_SUB[key];
+  const uvp = key === "unique_value_proposition";
+  for (const field of Object.keys(rec)) {
+    if (field === "items" || field === sub || (uvp && (field === "text" || field === "headline"))) continue;
+    diagnostics.push({ severity: "warning", message: t.unknownKey(`${key}.${field}`) });
+  }
+  const items = readNativeItems(rec.items, `${key}.items`, diagnostics, t);
+  if (uvp && items.length === 0) {
+    const text = String(rec.text ?? rec.headline ?? "").trim();
+    if (text) items.push({ text });
+  }
+  return sub ? withSub(items, sub, readNativeItems(rec[sub], `${key}.${sub}`, diagnostics, t)) : { items };
 }
 
 function readNativeItems(
@@ -219,6 +239,13 @@ function readNativeItems(
       return;
     }
     const rec = entry as Record<string, unknown>;
+    // `- Note: more` reads as a one-key map; it was meant as one line of text.
+    const keys = Object.keys(rec);
+    if (keys.length === 1 && !ITEM_KEYS.has(keys[0]) && (typeof rec[keys[0]] === "string" || typeof rec[keys[0]] === "number")) {
+      const text = `${keys[0]}: ${String(rec[keys[0]]).trim()}`;
+      items.push({ text });
+      return;
+    }
     for (const key of Object.keys(rec)) {
       if (!ITEM_KEYS.has(key)) diagnostics.push({ severity: "warning", message: t.unknownKey(`${itemPath}.${key}`) });
     }
@@ -239,25 +266,6 @@ function readNativeItems(
   return items;
 }
 
-function readUvp(value: unknown, diagnostics: Diagnostic[], t: ParseMessages): SlotContent {
-  if (value === undefined || value === null) return { items: [] };
-  if (typeof value === "string") return { items: value.trim() ? [{ text: value.trim() }] : [] };
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    diagnostics.push({ severity: "warning", message: t.itemNotMap("unique_value_proposition") });
-    return { items: [] };
-  }
-  const rec = value as Record<string, unknown>;
-  for (const key of Object.keys(rec)) {
-    if (!UVP_KEYS.has(key)) {
-      diagnostics.push({ severity: "warning", message: t.unknownKey(`unique_value_proposition.${key}`) });
-    }
-  }
-  const text = String(rec.text ?? rec.headline ?? "").trim();
-  const concept = rec.high_level_concept === undefined || rec.high_level_concept === null
-    ? undefined
-    : String(rec.high_level_concept).trim();
-  return withSub(text ? [{ text }] : [], "high_level_concept", concept ? [{ text: concept }] : []);
-}
 
 function fillSkill(
   top: Record<string, unknown>,
