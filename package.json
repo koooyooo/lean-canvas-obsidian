@@ -1,0 +1,23 @@
+{
+  "name": "lean-canvas-obsidian",
+  "version": "0.1.0",
+  "description": "Render Lean Canvas diagrams from YAML code blocks in Obsidian.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "test": "vitest run"
+  },
+  "license": "PolyForm-Shield-1.0.0",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.8.7",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  },
+  "dependencies": {
+    "yaml": "^2.7.0"
+  }
+}

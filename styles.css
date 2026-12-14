@@ -1,0 +1,440 @@
+.block-language-lean-canvas {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.lc-block {
+  position: relative;
+  margin: 0.5em 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.lc-theme-probe {
+  display: none;
+  font-family: var(--font-text);
+}
+
+.lc-toolbar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease-in-out;
+}
+
+.lc-block:hover .lc-toolbar,
+.lc-toolbar:focus-within,
+.is-mobile .lc-toolbar {
+  opacity: 1;
+}
+
+.lc-toolbar .lc-edit {
+  display: none;
+}
+
+.markdown-source-view .lc-toolbar .lc-edit {
+  display: flex;
+}
+
+.lc-host {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.lc-host.is-stale {
+  opacity: 0.85;
+}
+
+.lc-canvas {
+  border: 1px solid;
+  border-color: var(--background-modifier-border, #c9ccd1);
+  border-radius: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.lc-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid;
+  border-color: var(--background-modifier-border, #c9ccd1);
+}
+
+.lc-title-main {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.lc-title-meta {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.lc-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.6fr 0.6fr 1fr 1.15fr;
+  grid-template-rows: minmax(72px, auto) minmax(72px, auto) minmax(88px, auto);
+}
+
+.lc-slot {
+  border: 0;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+  border-color: var(--background-modifier-border, #c9ccd1);
+  min-width: 0;
+  min-height: 72px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.lc-customer_segments,
+.lc-revenue_streams {
+  border-right: 0;
+}
+
+.lc-cost_structure,
+.lc-revenue_streams {
+  border-bottom: 0;
+}
+
+.lc-problem,
+.lc-unique_value_proposition,
+.lc-customer_segments {
+  min-height: 144px;
+}
+
+.lc-cost_structure,
+.lc-revenue_streams {
+  min-height: 88px;
+}
+
+.lc-h {
+  font-weight: 650;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 14px 0;
+}
+
+.lc-h::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 1px;
+  margin-top: 6px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.lc-b {
+  padding: 8px 14px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 2.6em;
+}
+
+.lc-b ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lc-b li {
+  margin: 0 0 0.55em;
+  white-space: pre-wrap;
+}
+
+.lc-b li:last-child {
+  margin-bottom: 0;
+}
+
+/* A sub-area (existing alternatives, high-level concept, early adopters) sits at the bottom of its box. */
+.lc-slot {
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-b {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-sub {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed;
+}
+
+.lc-b > :not(:last-child) {
+  margin-bottom: 14px;
+}
+
+.lc-sk {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+.lc-meta {
+  color: var(--text-muted, #5c6370);
+  font-size: 11px;
+  margin-left: 0.4em;
+}
+
+.lc-link {
+  color: var(--interactive-accent, var(--link-color, #7c5cff));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.lc-link.is-unresolved {
+  color: var(--text-muted);
+  text-decoration-style: dashed;
+}
+
+.lc-diagnostics {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.lc-diag.is-error {
+  color: var(--text-error);
+}
+
+.lc-diag.is-warning {
+  color: var(--text-muted);
+}
+
+.markdown-source-view .lc-host {
+  cursor: text;
+}
+
+/* Card skins: slots sit apart on a board. Gap, padding and colors come inline from the skin. */
+.lc-canvas.is-frame-cards {
+  border: 0;
+}
+
+.lc-canvas.is-frame-cards .lc-title {
+  border-bottom: 0;
+  padding: 16px 16px 2px;
+}
+
+.lc-canvas.is-frame-cards .lc-title-main {
+  letter-spacing: -0.015em;
+}
+
+.lc-canvas.is-frame-cards .lc-slot {
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.lc-canvas.has-shadow .lc-slot {
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.05),
+    0 4px 12px rgba(16, 24, 40, 0.06);
+}
+
+/* cards: a dot in the box's group color before each label. */
+.lc-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 0.08em;
+}
+
+.lc-canvas.is-frame-cards .lc-h {
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 14px 14px 0;
+}
+
+.lc-canvas.is-frame-cards .lc-h::after {
+  display: none;
+}
+
+.lc-canvas.is-label-caps .lc-h,
+.lc-canvas.is-label-index .lc-h {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* comic: manga panels with heavy ink frames, an oversized panel number and a screentone on the promise. */
+.lc-canvas.is-skin-comic .lc-slot {
+  position: relative;
+  overflow: hidden;
+}
+
+.lc-canvas.is-skin-comic .lc-h,
+.lc-canvas.is-skin-comic .lc-hint,
+.lc-canvas.is-skin-comic .lc-b {
+  position: relative;
+  z-index: 1;
+}
+
+.lc-canvas.is-skin-comic .lc-h {
+  letter-spacing: 0.03em;
+}
+
+.lc-mark {
+  position: absolute;
+  right: 10px;
+  bottom: -6px;
+  font-size: 56px;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lc-canvas.is-skin-comic .lc-title-main {
+  letter-spacing: -0.02em;
+}
+
+/* editorial: columns under a top rule, no card edges. */
+.lc-canvas.is-skin-editorial .lc-h {
+  padding: 10px 2px 0;
+}
+
+.lc-canvas.is-skin-editorial .lc-b {
+  padding: 8px 2px 14px;
+}
+
+/* worksheet: the familiar printed form, a bold name with its number in a circle and a prompt below. */
+.lc-canvas.is-label-badge .lc-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 12px 14px 0;
+}
+
+.lc-canvas.is-label-badge .lc-h::after {
+  display: none;
+}
+
+.lc-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lc-hint {
+  padding: 2px 14px 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.lc-canvas.is-skin-worksheet .lc-title {
+  border-bottom-width: 1.5px;
+}
+
+/* sketch: a hand-drawn whiteboard. Boxes wobble a little; tape strips group them. */
+.lc-canvas.is-skin-sketch .lc-grid {
+  position: relative;
+}
+
+.lc-canvas.is-skin-sketch .lc-h {
+  padding-top: 16px;
+}
+
+.lc-canvas.is-skin-sketch .lc-title-main {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+
+.lc-tape {
+  z-index: 2;
+  justify-self: center;
+  align-self: start;
+  padding: 2px 16px;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.94;
+  transform: translateY(-55%) rotate(var(--lc-tilt, 0deg));
+  clip-path: polygon(0 0, 4px 25%, 0 50%, 4px 75%, 0 100%, 100% 100%, calc(100% - 4px) 75%, 100% 50%, calc(100% - 4px) 25%, 100% 0);
+}
+
+.lc-tape-economics {
+  align-self: end;
+  transform: translateY(55%) rotate(var(--lc-tilt, 0deg));
+}
+
+/* form: a printed sheet filled in by pen. Items are handwritten; headings and hints stay printed. */
+.lc-canvas.is-pen .lc-b li,
+.lc-canvas.is-pen .lc-fv {
+  font-family: var(--lc-pen);
+  font-size: 14px;
+}
+
+.lc-canvas.is-skin-form .lc-grid {
+  margin: 0 5px 5px;
+}
+
+.lc-form-head {
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px 6px 8px;
+  border-bottom: 0;
+}
+
+.lc-canvas .lc-form-head .lc-title-main {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-right: auto;
+}
+
+.lc-fields {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  max-width: 540px;
+}
+
+.lc-field {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 2px 6px 3px;
+  border: 1.2px solid;
+}
+
+.lc-fk {
+  font-size: 9px;
+  font-style: italic;
+}
+
+.lc-fv {
+  font-size: 15px !important;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,45 @@
+meta:
+  project_name: "YouTube"
+  iteration: "v1.0"
+  last_updated: "2026-10-30"
+
+canvas:
+  problem:
+    top_3_problems:
+      - "Wanted videos are tied to broadcast times or rentals"
+      - "Publishing a video means hosting, encoding, and sharing"
+      - "Advertisers want cheaper placement next to interested viewers"
+    existing_alternatives:
+      - "TV and DVD rental"
+  solution:
+    top_3_features:
+      - "Play a found video immediately in the browser"
+  customer_segments:
+    target_customers:
+      - "People who want to watch video"
+    early_adopters:
+      - "People who want to share short clips easily"
+  unique_value_proposition:
+    headline: "Find the video you want and watch it now"
+    high_level_concept: "Flickr for video"
+  key_metrics:
+    acquisition: "New viewers and new upload accounts"
+    activation: "First completed view or first upload"
+    retention: "Watch time and return visits"
+  channels:
+    inbound_and_outbound:
+      - "Embeds, URL shares, search, related videos"
+  unfair_advantage:
+    defensibility: "Catalog network effects"
+  cost_structure:
+    fixed_costs:
+      - "Product, infrastructure, moderation"
+    variable_costs:
+      - "Bandwidth and storage"
+  revenue_streams:
+    monetization_model: "Ads"
+    pricing: "CPM"
+    lifetime_value_estimate: "Undecided"
+
+review_personal:
+  - "Ignored by the renderer"

@@ -1,0 +1,45 @@
+title: "Lean Canvas Obsidian Plugin"
+version: "v1.0"
+date: "2026-12"
+skin: "note"
+blocks:
+  # 1. Problem [Left column, top & bottom]
+  problem:
+    - text: "Manual layout fitting inside small canvas boxes is tedious"
+      status: "validated"
+      risk: "low"
+    - text: "Customer interview notes and the canvas live in separate tools. See [[Interviews]]"
+      status: "testing"
+      risk: "medium"
+  existing_alternatives:
+    - "Draw it in Miro or Figma"
+  # 4. Solution [Middle-left, top]
+  solution:
+    - text: "Deterministic YAML renderer with Obsidian internal links"
+    - text: "Hypothesis status, risk visualization, and version diffs"
+  # 8. Key Metrics [Middle-left, bottom]
+  key_metrics:
+    - text: "Weekly installs, active canvases, GitHub stars"
+  # 3. Unique Value Proposition [Center, top & bottom]
+  unique_value_proposition:
+    text: "Write YAML and instantly render a testable, beautiful Lean Canvas with Git history"
+    high_level_concept: "Text-driven Strategyzer inside Obsidian"
+  # 9. Unfair Advantage [Middle-right, top]
+  unfair_advantage:
+    - text: "Existing diagram plugin plus the Agent Skill ecosystem"
+  # 5. Channels [Middle-right, bottom]
+  channels:
+    - text: "Obsidian Community Plugins / LinkedIn / Zenn / X"
+  # 2. Customer Segments [Right column, top & bottom]
+  customer_segments:
+    - text: "PMs, indie developers, and new-business owners who think in Obsidian"
+      status: "validated"
+      risk: "low"
+  early_adopters:
+    - "Solo founders who already plan in Obsidian"
+  # 7. Cost Structure [Bottom-left]
+  cost_structure:
+    - text: "Development and maintenance time"
+  # 6. Revenue Streams [Bottom-right]
+  revenue_streams:
+    - text: "Sponsorships and donations"
