@@ -12,41 +12,41 @@ Obsidian の `lean-canvas` コードブロックに YAML を書くと、リー�
 
 ````markdown
 ```lean-canvas
-title: "Lean Canvas Obsidian Plugin"
+title: Lean Canvas Obsidian Plugin
 blocks:
   problem:
     items:
-      - "小さなキャンバスの枠に収まるよう手でレイアウトするのが面倒"
+      - 小さなキャンバスの枠に収まるよう手でレイアウトするのが面倒
     existing_alternatives:
-      - "Miro や Figma で描く"
+      - Miro や Figma で描く
   solution:
     items:
-      - "Obsidian の内部リンクに対応した、決定的な YAML レンダラー"
+      - Obsidian の内部リンクに対応した、決定的な YAML レンダラー
   key_metrics:
     items:
-      - "週あたりのインストール数"
+      - 週あたりのインストール数
   unique_value_proposition:
     items:
-      - "YAML を書けば、すぐにリーンキャンバスが描ける"
+      - YAML を書けば、すぐにリーンキャンバスが描ける
     high_level_concept:
-      - "Obsidian の中で、テキストで書く Strategyzer"
+      - Obsidian の中で、テキストで書く Strategyzer
   unfair_advantage:
     items:
-      - "既存の図解プラグインと Agent Skill の連携"
+      - 既存の図解プラグインと Agent Skill の連携
   channels:
     items:
-      - "Obsidian コミュニティプラグイン"
+      - Obsidian コミュニティプラグイン
   customer_segments:
     items:
-      - "Obsidian で考える PM や個人開発者"
+      - Obsidian で考える PM や個人開発者
     early_adopters:
-      - "すでに Obsidian で計画を立てている一人起業家"
+      - すでに Obsidian で計画を立てている一人起業家
   cost_structure:
     items:
-      - "開発時間"
+      - 開発時間
   revenue_streams:
     items:
-      - "スポンサーと寄付"
+      - スポンサーと寄付
 ```
 ````
 
@@ -61,7 +61,7 @@ blocks:
         risk: high
 ```
 
-YAML の値を囲む引用符は省略できます。項目の中で明示的に改行したいときは `|` を使います。
+値を引用符で囲む必要はありません。ただし、` #` を含む値は、そこから先が YAML のコメントになるので囲んでください。項目の中で明示的に改行したいときは `|` を使います。
 
 9 つのキーは名前で配置が決まり、左から右、上から下の順に並びます。
 

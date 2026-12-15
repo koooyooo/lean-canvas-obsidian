@@ -1,6 +1,6 @@
 {
   "name": "lean-canvas-obsidian",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Render Lean Canvas diagrams from YAML code blocks in Obsidian.",
   "private": true,
   "type": "module",

@@ -278,7 +278,7 @@ describe("layout and render", () => {
 
   it("defaults to the note skin and paints the card skins", () => {
     const at = (skin: string, theme = LIGHT_THEME) =>
-      renderLeanCanvas(native.replace('skin: "note"', skin ? `skin: "${skin}"` : ""), {
+      renderLeanCanvas(native.replace('skin: note', skin ? `skin: "${skin}"` : ""), {
         theme,
         measure: approxMeasure,
         width: 960,
@@ -365,7 +365,7 @@ describe("layout and render", () => {
     expect(form.svg).not.toContain("Noteworthy");
     expect(form.svg).toContain(">2026-12</text>");
     // The printed header stays even when nothing fills it in.
-    const blank = renderLeanCanvas(native.replace(/^(title|version|date):.*\n/gm, "").replace('skin: "note"', 'skin: "form"'), {
+    const blank = renderLeanCanvas(native.replace(/^(title|version|date):.*\n/gm, "").replace('skin: note', 'skin: "form"'), {
       theme: LIGHT_THEME,
       measure: approxMeasure,
       width: 960,
@@ -384,7 +384,7 @@ describe("layout and render", () => {
     expect(skinsFor("development")).toEqual([...SKIN_NAMES]);
 
     const free = (skin: string, defaultSkin?: "cards" | "comic") =>
-      renderLeanCanvas(native.replace('skin: "note"', `skin: "${skin}"`), {
+      renderLeanCanvas(native.replace('skin: note', `skin: "${skin}"`), {
         theme: LIGHT_THEME,
         measure: approxMeasure,
         width: 960,
@@ -406,7 +406,7 @@ describe("layout and render", () => {
   it("applies corner: round / square to box skins only", () => {
     const at = (skin: string, corner?: string, defaultCorner?: "auto" | "round" | "square") =>
       renderLeanCanvas(
-        native.replace('skin: "note"', `skin: "${skin}"${corner ? `\ncorner: "${corner}"` : ""}`),
+        native.replace('skin: note', `skin: "${skin}"${corner ? `\ncorner: "${corner}"` : ""}`),
         { theme: LIGHT_THEME, measure: approxMeasure, width: 960, defaultCorner },
       );
     expect(at("cards").svg).toContain('rx="14"');
@@ -546,7 +546,7 @@ describe("parseInline", () => {
   });
 
   it("draws a doodle by each label and sub-area label on the doodle skin", () => {
-    const result = renderLeanCanvas(native.replace('skin: "note"', 'skin: "doodle"'), {
+    const result = renderLeanCanvas(native.replace('skin: note', 'skin: "doodle"'), {
       theme: LIGHT_THEME,
       measure: approxMeasure,
       width: 960,

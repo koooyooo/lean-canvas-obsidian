@@ -12,41 +12,41 @@ Write a fenced block whose language is `lean-canvas`:
 
 ````markdown
 ```lean-canvas
-title: "Lean Canvas Obsidian Plugin"
+title: Lean Canvas Obsidian Plugin
 blocks:
   problem:
     items:
-      - "Manual layout fitting inside small canvas boxes is tedious"
+      - Manual layout fitting inside small canvas boxes is tedious
     existing_alternatives:
-      - "Draw it in Miro or Figma"
+      - Draw it in Miro or Figma
   solution:
     items:
-      - "Deterministic YAML renderer with Obsidian internal links"
+      - Deterministic YAML renderer with Obsidian internal links
   key_metrics:
     items:
-      - "Weekly installs"
+      - Weekly installs
   unique_value_proposition:
     items:
-      - "Write YAML and instantly render a Lean Canvas"
+      - Write YAML and instantly render a Lean Canvas
     high_level_concept:
-      - "Text-driven Strategyzer inside Obsidian"
+      - Text-driven Strategyzer inside Obsidian
   unfair_advantage:
     items:
-      - "Existing diagram plugin plus the Agent Skill ecosystem"
+      - Existing diagram plugin plus the Agent Skill ecosystem
   channels:
     items:
-      - "Obsidian Community Plugins"
+      - Obsidian Community Plugins
   customer_segments:
     items:
-      - "PMs and indie developers who think in Obsidian"
+      - PMs and indie developers who think in Obsidian
     early_adopters:
-      - "Solo founders who already plan in Obsidian"
+      - Solo founders who already plan in Obsidian
   cost_structure:
     items:
-      - "Development time"
+      - Development time
   revenue_streams:
     items:
-      - "Sponsorships and donations"
+      - Sponsorships and donations
 ```
 ````
 
@@ -61,7 +61,7 @@ Each box lists its items under `items:`. An item is a string, or a map with `tex
         risk: high
 ```
 
-Quotes around YAML values are optional. Use `|` when an item needs explicit line breaks.
+Values need no quotes, unless they contain ` #`, which YAML reads as the start of a comment. Use `|` when an item needs explicit line breaks.
 
 The nine keys are placed by name, left to right and top to bottom:
 
