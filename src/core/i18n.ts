@@ -6,6 +6,7 @@ export function toLang(locale: string | null | undefined): Lang {
 
 export interface ParseMessages {
   yamlSyntax(detail: string): string;
+  secondText: string;
   empty: string;
   topNotMap: string;
   unknownKey(key: string): string;
@@ -22,6 +23,7 @@ export interface ParseMessages {
 
 const EN: ParseMessages = {
   yamlSyntax: (detail) => `YAML syntax error: ${detail}`,
+  secondText: "An item has one `text:`. To add another item, start a new line with `- text:`.",
   empty: "The block is empty. Write `blocks:` with the nine Lean Canvas keys.",
   topNotMap: "The top level must be a map with `blocks:` or `canvas:`.",
   unknownKey: (key) => `Unknown key \`${key}\` is ignored.`,
@@ -43,6 +45,7 @@ const EN: ParseMessages = {
 
 const JA: ParseMessages = {
   yamlSyntax: (detail) => `YAML の構文エラー: ${detail}`,
+  secondText: "`text:` は 1 項目に 1 つです。項目を増やすときは、行を分けて `- text:` から書いてください。",
   empty: "内容が空です。9枠のキーを持つ `blocks:` を書いてください。",
   topNotMap: "トップレベルは `blocks:` または `canvas:` を持つマップにしてください。",
   unknownKey: (key) => `不明なキー \`${key}\` は無視されます。`,
@@ -125,6 +128,7 @@ blocks:
       - text: Top problem
         status: unverified # unverified | testing | validated | invalidated
         risk: medium
+      - Another problem, see [[Interviews]] # add items with "- "; link notes with [[ ]]
     existing_alternatives:
       - How this is solved today
   # 4. Solution [Middle-left, top]

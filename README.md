@@ -17,6 +17,7 @@ blocks:
   problem:
     items:
       - Manual layout fitting inside small canvas boxes is tedious
+      - Interview notes and the canvas live apart. See [[Interviews]]
     existing_alternatives:
       - Draw it in Miro or Figma
   solution:
@@ -61,7 +62,16 @@ Each box lists its items under `items:`. An item is a string, or a map with `tex
         risk: high
 ```
 
-Values need no quotes, unless they contain ` #`, which YAML reads as the start of a comment. Use `|` when an item needs explicit line breaks.
+Start each item with its own `- `; `text:` appears once per item. A box with two or more items shows them with bullets. To write one item over several lines, give `text:` a list, or use `|`:
+
+```yaml
+      - text:
+          - Hand-offs get lost
+          - between design and legal
+        status: testing
+```
+
+Values need no quotes, unless they contain ` #`, which YAML reads as the start of a comment.
 
 The nine keys are placed by name, left to right and top to bottom:
 
@@ -73,7 +83,7 @@ Three boxes also have a sub-area, drawn at the bottom of the box under a dashed 
 - `unique_value_proposition.high_level_concept`: the "X for Y" analogy.
 - `customer_segments.early_adopters`: who feels the problem most today.
 
-Sub-areas are optional, and their items take `status` and `risk` like any other item. As a shorthand, a box without a sub-area can also be written as a plain list, without `items:`.
+Sub-areas are optional. Their items follow the same rules as any other item, `status` and `risk` included. A sub-area holds nothing but items, so the list goes right under its name; writing `items:` there works too. As a shorthand, a box without a sub-area can also be written as a plain list, without `items:`.
 
 `status` and `risk` show as symbols after the item, so they never read as part of its text, and also change how the item looks:
 

@@ -191,7 +191,7 @@ function fillNative(
   for (const sub of ["existing_alternatives", "early_adopters"] as const) {
     const slot = SUB_SLOT[sub];
     if (map[sub] === undefined || doc.slots[slot].sub) continue;
-    doc.slots[slot] = withSub(doc.slots[slot].items, sub, readNativeItems(map[sub], sub, diagnostics, t));
+    doc.slots[slot] = withSub(doc.slots[slot].items, sub, readSubItems(map[sub], sub, diagnostics, t));
   }
 }
 
@@ -219,7 +219,38 @@ function readBox(value: unknown, key: SlotKey, diagnostics: Diagnostic[], t: Par
     const text = String(rec.text ?? rec.headline ?? "").trim();
     if (text) items.push({ text });
   }
-  return sub ? withSub(items, sub, readNativeItems(rec[sub], `${key}.${sub}`, diagnostics, t)) : { items };
+  return sub ? withSub(items, sub, readSubItems(rec[sub], `${key}.${sub}`, diagnostics, t)) : { items };
+}
+
+/** A sub-area holds only items, so it is a plain list; `items:` as in the boxes works too. */
+function readSubItems(value: unknown, path: string, diagnostics: Diagnostic[], t: ParseMessages): CanvasItem[] {
+  if (!value || typeof value !== "object" || Array.isArray(value) || !("items" in value)) {
+    return readNativeItems(value, path, diagnostics, t);
+  }
+  for (const field of Object.keys(value)) {
+    if (field !== "items") diagnostics.push({ severity: "warning", message: t.unknownKey(`${path}.${field}`) });
+  }
+  return readNativeItems(value.items, `${path}.items`, diagnostics, t);
+}
+
+function isMapWithText(value: unknown): boolean {
+  return !!value && typeof value === "object" && !Array.isArray(value) && "text" in value;
+}
+
+/** `- Note: more` reads as a one-key map; it was meant as one line of text. */
+function lineWithColon(rec: Record<string, unknown>): string | undefined {
+  const keys = Object.keys(rec);
+  if (keys.length !== 1 || ITEM_KEYS.has(keys[0])) return undefined;
+  const value = rec[keys[0]];
+  return typeof value === "string" || typeof value === "number" ? `${keys[0]}: ${String(value).trim()}` : undefined;
+}
+
+/** An item's text. A list is one item written over several lines; "" when it cannot be read as text. */
+function readText(value: unknown): string {
+  if (!Array.isArray(value)) return value === undefined || value === null || typeof value === "object" ? "" : String(value).trim();
+  const lines = value.map((v) => (v && typeof v === "object" ? (Array.isArray(v) ? undefined : lineWithColon(v as Record<string, unknown>)) : String(v ?? "").trim()));
+  if (lines.includes(undefined)) return "";
+  return lines.filter(Boolean).join("\n");
 }
 
 function readNativeItems(
@@ -229,6 +260,8 @@ function readNativeItems(
   t: ParseMessages,
 ): CanvasItem[] {
   if (value === undefined || value === null) return [];
+  // `items:` with a lone `text:` right under it: the dash was left out, and one item is clearly meant.
+  if (isMapWithText(value)) return readNativeItems([value], path, diagnostics, t);
   if (!Array.isArray(value)) {
     if (typeof value === "string") return value.trim() ? [{ text: value.trim() }] : [];
     diagnostics.push({ severity: "warning", message: t.slotNotList(path) });
@@ -247,17 +280,15 @@ function readNativeItems(
       return;
     }
     const rec = entry as Record<string, unknown>;
-    // `- Note: more` reads as a one-key map; it was meant as one line of text.
-    const keys = Object.keys(rec);
-    if (keys.length === 1 && !ITEM_KEYS.has(keys[0]) && (typeof rec[keys[0]] === "string" || typeof rec[keys[0]] === "number")) {
-      const text = `${keys[0]}: ${String(rec[keys[0]]).trim()}`;
-      items.push({ text });
+    const line = lineWithColon(rec);
+    if (line !== undefined) {
+      items.push({ text: line });
       return;
     }
     for (const key of Object.keys(rec)) {
       if (!ITEM_KEYS.has(key)) diagnostics.push({ severity: "warning", message: t.unknownKey(`${itemPath}.${key}`) });
     }
-    const text = rec.text === undefined || rec.text === null ? "" : String(rec.text).trim();
+    const text = readText(rec.text);
     if (!text) {
       diagnostics.push({ severity: "warning", message: t.notString(`${itemPath}.text`) });
       return;

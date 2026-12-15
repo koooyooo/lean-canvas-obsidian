@@ -1,5 +1,5 @@
 import { FORM_TEXT, GROUP_LABELS, SLOT_HINTS, SLOT_LABELS, SUB_LABELS } from "./i18n";
-import { SUB_HEAD, itemMeta, layoutCanvas, metaParts, wrapItemLines, type MetaPart } from "./layout";
+import { SUB_HEAD, itemIndent, itemMeta, layoutCanvas, metaParts, wrapItemLines, type MetaPart } from "./layout";
 import { doodleHtml, doodleSvg } from "./icons";
 import { escapeHtml, escapeXml, lineSpans, parseInline, type Span } from "./links";
 import { GROUP_KEYS, HAND_FONT, riskColorFor, PEN_FONT, SLOT_ORDER, formHeadingFont, skinFont, skinLook, skinSurface, slotPaint, type SkinLook, type SlotPaint } from "./skin";
@@ -168,8 +168,11 @@ export function renderSvg(
     const risk = doc.riskColor ?? riskColorFor(theme);
     const body = escapeXml(colors.body ?? theme.text);
     const inner = box.w - look.pad * 2;
-    const text = (y: number, line: string) =>
-      `<text x="${box.x + look.pad}" y="${y}" fill="${body}" font-size="${look.bodySize}" font-family="${family}">${line}</text>`;
+    const text = (y: number, line: ItemLine) =>
+      (line.bullet
+        ? `<circle cx="${box.x + look.pad + 3}" cy="${y - look.bodySize * 0.35}" r="2" fill="${line.bullet === "body" ? body : escapeXml(line.bullet)}" fill-opacity="0.6"/>`
+        : "") +
+      `<text x="${box.x + look.pad + line.indent}" y="${y}" fill="${body}" font-size="${look.bodySize}" font-family="${family}">${line.svg}</text>`;
     const slot = doc.slots[box.key];
     // The sub-area hangs from the bottom of the box, as on the printed worksheet.
     const subLines = slot.sub ? itemLines(slot.sub.items, inner, measure, font, accent, muted, risk) : [];
@@ -474,14 +477,18 @@ function line(x1: number, y1: number, x2: number, y2: number, stroke: string, wi
 function slotBody(doc: LeanCanvasDoc, key: SlotKey, accent: string, muted: string, risk: string, doodle?: SlotPaint): string {
   const slot = doc.slots[key];
   const items = itemsHtml(slot.items, accent, muted, risk);
-  const list = items ? `<ul>${items}</ul>` : `<p class="lc-empty"> </p>`;
+  const list = items ? `<ul${listClass(slot.items)}>${items}</ul>` : `<p class="lc-empty"> </p>`;
   const sub = slot.sub
     ? `<div class="lc-sub lc-sub-${slot.sub.key}" style="border-color:${muted}">` +
       `<div class="lc-sk" style="color:${doodle ? doodle.headerText : muted}">${escapeHtml(SUB_LABELS[slot.sub.key])}` +
       `${doodle?.doodle ? doodleHtml(slot.sub.key, doodle.headerText, doodle.doodle, 20) : ""}</div>` +
-      `<ul>${itemsHtml(slot.sub.items, accent, muted, risk)}</ul></div>`
+      `<ul${listClass(slot.sub.items)}>${itemsHtml(slot.sub.items, accent, muted, risk)}</ul></div>`
     : "";
   return list + sub;
+}
+
+function listClass(items: CanvasItem[]): string {
+  return itemIndent(items) > 0 ? ` class="has-bullets"` : "";
 }
 
 /** How an item's status and risk show: testing leans, invalidated is struck out, high risk is in the warning color. */
@@ -554,23 +561,33 @@ function htmlSpan(span: Span, accent: string): string {
   return html;
 }
 
+interface ItemLine {
+  svg: string;
+  indent: number;
+  /** Color of the bullet before an item's first line; "body" is the box's own text color. */
+  bullet?: string;
+}
+
 function itemLines(
   items: CanvasItem[],
-  width: number,
+  boxWidth: number,
   measure: MeasureText,
   font: string,
   accent: string,
   muted: string,
   risk: string,
-): string[] {
-  const lines: string[] = [];
+): ItemLine[] {
+  const indent = itemIndent(items);
+  const width = boxWidth - indent;
+  const lines: ItemLine[] = [];
   for (const item of items) {
     const rich = parseInline(item.text);
     const meta = itemMeta(item.status, item.risk);
     const paint = itemPaint(item, accent, muted, risk);
-    for (const line of wrapItemLines(rich.text, meta, width, measure, font)) {
-      lines.push(svgLine(line, rich, accent, paint, meta));
-    }
+    wrapItemLines(rich.text, meta, width, measure, font).forEach((line, i) => {
+      const bullet = indent > 0 && i === 0 ? (paint.color ?? "body") : undefined;
+      lines.push({ svg: svgLine(line, rich, accent, paint, meta), indent, bullet });
+    });
   }
   return lines;
 }

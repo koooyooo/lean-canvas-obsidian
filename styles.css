@@ -146,13 +146,33 @@
   list-style: none;
 }
 
-.lc-b li {
+/* Specific enough to win over the indent Obsidian gives list items in notes. */
+.lc-canvas .lc-b ul > li {
+  position: relative;
   margin: 0 0 0.55em;
+  padding: 0;
   white-space: pre-wrap;
 }
 
-.lc-b li:last-child {
+.lc-canvas .lc-b ul > li:last-child {
   margin-bottom: 0;
+}
+
+/* Two or more items: a small bullet shows where each one starts. */
+.lc-canvas .lc-b ul.has-bullets > li {
+  padding-inline-start: 12px;
+}
+
+.lc-canvas .lc-b ul.has-bullets > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1px;
+  top: calc(0.75em - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
 }
 
 /* A sub-area (existing alternatives, high-level concept, early adopters) sits at the bottom of its box. */

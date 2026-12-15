@@ -15,11 +15,12 @@ export function parseLeanCanvas(
   const yamlDoc = parseDocument(quoteRiskyScalars(quoteLeadingWikiLinks(source)), { lineCounter, prettyErrors: false });
 
   if (yamlDoc.errors.length > 0) {
-    const raw: Diagnostic[] = yamlDoc.errors.map((err) => ({
-      severity: "error",
-      message: t.yamlSyntax(firstLine(err.message)),
-      line: lineCounter.linePos(err.pos[0]).line,
-    }));
+    const lines = source.split(/\r?\n/);
+    const raw: Diagnostic[] = yamlDoc.errors.map((err) => {
+      const line = lineCounter.linePos(err.pos[0]).line;
+      const secondText = err.code === "DUPLICATE_KEY" && /^\s*text\s*:/.test(lines[line - 1] ?? "");
+      return { severity: "error", message: secondText ? t.secondText : t.yamlSyntax(firstLine(err.message)), line };
+    });
     diagnostics.push(...explainYamlErrors(source, raw, t));
     return { diagnostics };
   }

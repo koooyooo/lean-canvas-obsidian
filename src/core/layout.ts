@@ -152,7 +152,16 @@ function fitPrefix(text: string, width: number, measure: MeasureText, font: stri
   return head;
 }
 
-export function itemLineCount(items: CanvasItem[], width: number, measure: MeasureText, font: string): number {
+/** How far item text is set in to make room for its bullet. */
+export const BULLET_INDENT = 12;
+
+/** Two or more items take bullets, so it shows where each one starts; a lone item needs none. */
+export function itemIndent(items: CanvasItem[]): number {
+  return items.length > 1 ? BULLET_INDENT : 0;
+}
+
+export function itemLineCount(items: CanvasItem[], boxWidth: number, measure: MeasureText, font: string): number {
+  const width = boxWidth - itemIndent(items);
   let lines = 0;
   for (const item of items) {
     lines += wrapItemLines(parseInline(item.text).text, itemMeta(item.status, item.risk), width, measure, font).length;

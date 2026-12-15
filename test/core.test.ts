@@ -559,4 +559,62 @@ describe("parseInline", () => {
     expect(skinsFor("free")).not.toContain("doodle");
     expect(skinsFor("pro")).toContain("doodle");
   });
+
+  it("reads several lines in one item, and a lone text: without its dash", () => {
+    const read = (items: string) => {
+      const { doc, diagnostics } = parseLeanCanvas(`blocks:\n  problem:\n    items:\n${items}`);
+      expect(diagnostics).toEqual([]);
+      return doc?.slots.problem.items;
+    };
+    expect(read("      - text:\n          - One\n          - Note: two\n        status: testing\n")).toEqual([
+      { text: "One\nNote: two", status: "testing" },
+    ]);
+    expect(read("      text: One\n      risk: high\n")).toEqual([{ text: "One", risk: "high" }]);
+  });
+
+  it("explains a second text: in one item", () => {
+    for (const items of ["      - text: One\n        text: Two\n", "      text: One\n      text: Two\n"]) {
+      const { doc, diagnostics } = parseLeanCanvas(`blocks:\n  problem:\n    items:\n${items}`);
+      expect(doc).toBeUndefined();
+      expect(diagnostics).toHaveLength(1);
+      expect(diagnostics[0]).toMatchObject({ severity: "error", line: 5 });
+      expect(diagnostics[0].message).toContain("`- text:`");
+    }
+    // Other repeated keys keep the parser's own message.
+    expect(parseLeanCanvas("title: a\ntitle: b\nblocks: {}\n").diagnostics[0].message).toContain("unique");
+  });
+
+  it("puts bullets on two or more items, one per item, in HTML and SVG", () => {
+    const bullets = (items: string) => {
+      const { html, svg } = render(`blocks:\n  problem:\n    items:\n${items}`);
+      return [html?.match(/class="has-bullets"/g)?.length ?? 0, svg?.match(/fill-opacity="0.6"/g)?.length ?? 0];
+    };
+    expect(bullets("      - One\n")).toEqual([0, 0]);
+    expect(bullets("      - One item long enough to wrap over several lines of its narrow box\n      - Two\n")).toEqual([1, 2]);
+  });
+
+  it("reads a sub-area with or without items:", () => {
+    const areas = [
+      ["problem", "existing_alternatives"],
+      ["unique_value_proposition", "high_level_concept"],
+      ["customer_segments", "early_adopters"],
+    ] as const;
+    for (const [box, area] of areas) {
+      const read = (lines: string[]) =>
+        parseLeanCanvas(["blocks:", `  ${box}:`, "    items: [X]", `    ${area}:`, ...lines.map((l) => `      ${l}`)].join("\n"));
+      const list = read(["- A", "- text: B", "  status: testing"]);
+      const items = read(["items:", "  - A", "  - text: B", "    status: testing"]);
+      expect(list.doc?.slots[box].sub?.items).toEqual([{ text: "A" }, { text: "B", status: "testing" }]);
+      expect(items.doc).toEqual(list.doc);
+      expect([...list.diagnostics, ...items.diagnostics]).toEqual([]);
+      expect(read(["items: [A]", "note: x"]).diagnostics[0].message).toContain(`${area}.note`);
+    }
+  });
+
+  it("shows a second item and a note link in the template", () => {
+    const { html, diagnostics } = render(leanCanvasTemplate());
+    expect(diagnostics).toEqual([]);
+    expect(html).toContain('Another problem, see <a class="lc-link" data-href="Interviews"');
+    expect(html).not.toContain("add items with");
+  });
 });
