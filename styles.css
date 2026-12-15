@@ -199,7 +199,8 @@
 
 .lc-link.is-unresolved {
   color: var(--text-muted);
-  text-decoration-style: dashed;
+  text-decoration: none;
+  border-bottom: 1px dashed;
 }
 
 .lc-diagnostics {
@@ -360,23 +361,34 @@
 }
 
 .lc-canvas.is-skin-sketch .lc-title-main {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
+  border-bottom: 2px solid;
 }
 
 .lc-tape {
   z-index: 2;
   justify-self: center;
   align-self: start;
-  padding: 2px 16px;
+  padding: 2px 12px;
   font-size: 16px;
   line-height: 20px;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0.94;
   transform: translateY(-55%) rotate(var(--lc-tilt, 0deg));
-  clip-path: polygon(0 0, 4px 25%, 0 50%, 4px 75%, 0 100%, 100% 100%, calc(100% - 4px) 75%, 100% 50%, calc(100% - 4px) 25%, 100% 0);
+}
+
+.lc-tape-end {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 5px;
+  height: 100%;
+}
+
+.lc-tape-end.is-right {
+  left: auto;
+  right: -4px;
+  transform: scaleX(-1);
 }
 
 .lc-tape-economics {
@@ -388,6 +400,9 @@
 .lc-canvas.is-pen .lc-b li,
 .lc-canvas.is-pen .lc-fv {
   font-family: var(--lc-pen);
+}
+
+.lc-canvas.is-pen .lc-b li {
   font-size: 14px;
 }
 
@@ -432,7 +447,7 @@
 }
 
 .lc-fv {
-  font-size: 15px !important;
+  font-size: 15px;
   line-height: 20px;
   white-space: nowrap;
   overflow: hidden;

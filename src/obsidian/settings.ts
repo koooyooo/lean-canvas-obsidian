@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import { CORNER_NAMES, EDITION, MODE_NAMES, skinsFor, type CornerName, type ModeName, type SkinName } from "../core";
 import { uiText } from "./i18n";
 import type LeanCanvasPlugin from "./main";
@@ -38,32 +38,44 @@ export class LeanCanvasSettingTab extends PluginSettingTab {
     super(app, plugin);
   }
 
-  display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
-    const s = this.plugin.settings;
-    const t = uiText();
-    const skinLabels = Object.fromEntries(SKINS.map((k) => [k, t.skins[k]])) as Record<SkinName, string>;
-    this.dropdown(t.defaultSkin, skinLabels, s.defaultSkin, (v) => (s.defaultSkin = v));
-    this.dropdown(t.defaultMode, t.modes, s.defaultMode, (v) => (s.defaultMode = v));
-    this.dropdown(t.defaultCorner, t.corners, s.defaultCorner, (v) => (s.defaultCorner = v));
+  /** Obsidian 1.13.0 and later draws the tab from this, and finds the settings in its search. */
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return this.dropdowns().map(({ key, name, desc, options }) => ({
+      name,
+      desc,
+      control: { type: "dropdown", key, options },
+    }));
   }
 
-  private dropdown<T extends string>(
-    [name, desc]: [string, string],
-    labels: Record<T, string>,
-    value: T,
-    set: (v: T) => void,
-  ): void {
-    new Setting(this.containerEl)
-      .setName(name)
-      .setDesc(desc)
-      .addDropdown((d) => {
-        for (const [k, label] of Object.entries(labels) as [T, string][]) d.addOption(k, label);
-        d.setValue(value).onChange(async (v) => {
-          set(v as T);
-          await this.plugin.saveSettings();
-        });
-      });
+  /** Saves through the plugin, so the canvases on screen are drawn again. */
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    this.plugin.settings = sanitizeSettings({ ...this.plugin.settings, [key]: value });
+    await this.plugin.saveSettings();
+  }
+
+  /** The same settings for Obsidian before 1.13.0, which does not call getSettingDefinitions(). */
+  display(): void {
+    this.containerEl.empty();
+    for (const { key, name, desc, options } of this.dropdowns()) {
+      new Setting(this.containerEl)
+        .setName(name)
+        .setDesc(desc)
+        .addDropdown((d) =>
+          d
+            .addOptions(options)
+            .setValue(this.plugin.settings[key])
+            .onChange((v) => this.setControlValue(key, v)),
+        );
+    }
+  }
+
+  private dropdowns(): { key: keyof LeanCanvasSettings; name: string; desc: string; options: Record<string, string> }[] {
+    const t = uiText();
+    const skins = Object.fromEntries(SKINS.map((k) => [k, t.skins[k]]));
+    return [
+      { key: "defaultSkin", name: t.defaultSkin[0], desc: t.defaultSkin[1], options: skins },
+      { key: "defaultMode", name: t.defaultMode[0], desc: t.defaultMode[1], options: t.modes },
+      { key: "defaultCorner", name: t.defaultCorner[0], desc: t.defaultCorner[1], options: t.corners },
+    ];
   }
 }

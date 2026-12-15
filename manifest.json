@@ -1,7 +1,7 @@
 {
   "id": "lean-canvas",
   "name": "Lean Canvas",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.5.0",
   "description": "Render Lean Canvas diagrams from YAML written in a lean-canvas code block.",
   "author": "koooyooo",

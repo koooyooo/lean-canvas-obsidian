@@ -310,8 +310,16 @@ function tapesHtml(paintFor: (group: keyof typeof GROUP_LABELS) => SlotPaint): s
     ({ tape, paint }) =>
       `<div class="lc-tape lc-tape-${tape.group}" aria-hidden="true" style="grid-area:${tape.area};` +
       `--lc-tilt:${tape.angle}deg;background:${paint.tape};color:${paint.tapeText};font-family:${escapeHtml(HAND_FONT)}">` +
-      `${escapeHtml(GROUP_LABELS[tape.group])}</div>`,
+      `${tapeEnd("left", paint.tape)}${escapeHtml(GROUP_LABELS[tape.group])}${tapeEnd("right", paint.tape)}</div>`,
   ).join("");
+}
+
+/** A torn tape end: a small zigzag, 4px deep, overlapping the tape by 1px. */
+function tapeEnd(side: "left" | "right", fill = "none"): string {
+  return (
+    `<svg class="lc-tape-end is-${side}" viewBox="0 0 5 4" preserveAspectRatio="none">` +
+    `<path d="M5 0H0L4 1 0 2 4 3 0 4H5z" fill="${fill}"/></svg>`
+  );
 }
 
 function tapesSvg(layout: CanvasLayout, paintFor: (group: keyof typeof GROUP_LABELS) => SlotPaint, measure: MeasureText): string[] {

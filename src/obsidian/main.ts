@@ -5,6 +5,7 @@ import {
   MarkdownView,
   Notice,
   Plugin,
+  sanitizeHTMLToDom,
   setIcon,
   type Editor,
   type HoverParent,
@@ -143,7 +144,7 @@ class LeanCanvasBlock extends MarkdownRenderChild implements HoverParent {
       const host = root.createDiv({
         cls: `lc-host is-skin-${result.skin} is-mode-${result.mode}${stale ? " is-stale" : ""}`,
       });
-      host.innerHTML = result.html;
+      host.appendChild(sanitizeHTMLToDom(result.html));
       this.setupLinks(host);
     }
 
