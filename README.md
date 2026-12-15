@@ -121,7 +121,7 @@ Item text also supports a small inline subset: `**bold**`, `<u>underline</u>`, a
 
 ## Template
 
-Use the command palette (**Lean Canvas: Insert template**) or the editor's right-click menu (**Insert Lean Canvas template**).
+Use the command palette (**Lean Canvas: Insert template**) or the editor's right-click menu (**Insert Lean Canvas template**). The template starts in your default skin and lists the others in a comment.
 
 ## Export
 

@@ -13,7 +13,7 @@ import {
   type MarkdownPostProcessorContext,
   type PaneType,
 } from "obsidian";
-import { leanCanvasTemplate, renderLeanCanvas, type Diagnostic } from "../core";
+import { leanCanvasTemplate, renderLeanCanvas, type Diagnostic, type SkinName } from "../core";
 import { currentLang, uiText } from "./i18n";
 import { canvasMeasure, copySvgAsPng, copyText, downloadBlob, rasterize, readTheme } from "./env";
 import { LeanCanvasSettingTab, sanitizeSettings, type LeanCanvasSettings } from "./settings";
@@ -32,7 +32,7 @@ export default class LeanCanvasPlugin extends Plugin {
     this.addCommand({
       id: "insert-template",
       name: uiText().insertTemplate,
-      editorCallback: (editor) => insertTemplate(editor),
+      editorCallback: (editor) => insertTemplate(editor, this.settings.defaultSkin),
     });
     this.registerEvent(
       this.app.workspace.on("editor-menu", (menu, editor) => {
@@ -40,7 +40,7 @@ export default class LeanCanvasPlugin extends Plugin {
           item
             .setTitle(uiText().insertTemplateMenu)
             .setIcon("layout-grid")
-            .onClick(() => insertTemplate(editor)),
+            .onClick(() => insertTemplate(editor, this.settings.defaultSkin)),
         );
       }),
     );
@@ -60,14 +60,14 @@ function blockKey(el: HTMLElement, ctx: MarkdownPostProcessorContext): string | 
   return info ? `${ctx.sourcePath}#${info.lineStart}` : undefined;
 }
 
-function insertTemplate(editor: Editor): void {
+function insertTemplate(editor: Editor, skin: SkinName): void {
   const from = editor.getCursor("from");
   const to = editor.getCursor("to");
   const before = editor.getLine(from.line).slice(0, from.ch);
   const after = editor.getLine(to.line).slice(to.ch);
   const prefix = before.length > 0 ? "\n" : "";
   const suffix = after.length > 0 ? "\n" : "";
-  const body = leanCanvasTemplate();
+  const body = leanCanvasTemplate(skin);
   const block = `${prefix}\`\`\`lean-canvas\n${body}\n\`\`\`${suffix}`;
   editor.replaceRange(block, from, to);
 }

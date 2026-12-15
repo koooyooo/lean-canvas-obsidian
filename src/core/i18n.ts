@@ -1,3 +1,6 @@
+import { EDITION, skinsFor } from "./edition";
+import type { SkinName } from "./types";
+
 export type Lang = "en" | "ja";
 
 export function toLang(locale: string | null | undefined): Lang {
@@ -115,11 +118,12 @@ export const SUB_LABELS: Record<string, string> = {
   early_adopters: "Early Adopters",
 };
 
-export function leanCanvasTemplate(): string {
+/** The block a user starts from, in their default `skin`. `skins` are the ones this build offers, listed beside `skin:`. */
+export function leanCanvasTemplate(skin: SkinName = "note", skins: readonly SkinName[] = skinsFor(EDITION)): string {
   return `title: Lean Canvas
 version: v1.0
 date: YYYY-MM
-skin: note
+skin: ${skin} # ${skins.join(" / ")}
 # corner: auto # auto / round / square
 blocks:
   # 1. Problem [Left column, top & bottom]

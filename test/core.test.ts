@@ -617,4 +617,11 @@ describe("parseInline", () => {
     expect(html).toContain('Another problem, see <a class="lc-link" data-href="Interviews"');
     expect(html).not.toContain("add items with");
   });
+
+  it("lists the skins of its edition in the template", () => {
+    expect(leanCanvasTemplate("note", skinsFor("free"))).toContain("\nskin: note # note / worksheet / cards\n");
+    expect(leanCanvasTemplate("note", skinsFor("pro"))).toContain(`\nskin: note # ${SKIN_NAMES.join(" / ")}\n`);
+    expect(parseLeanCanvas(leanCanvasTemplate()).doc?.skin).toBe("note");
+    expect(parseLeanCanvas(leanCanvasTemplate("cards")).doc?.skin).toBe("cards");
+  });
 });
