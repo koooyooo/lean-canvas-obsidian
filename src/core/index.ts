@@ -8,7 +8,7 @@ import type { Lang } from "./i18n";
 
 export * from "./types";
 export { parseLeanCanvas, quoteLeadingWikiLinks, quoteRiskyScalars } from "./parse";
-export { layoutCanvas, itemMeta, wrapItemLines, wrapLines } from "./layout";
+export { layoutCanvas, itemMeta, metaParts, RISK_MARKS, STATUS_MARKS, wrapItemLines, wrapLines } from "./layout";
 export { parseWikiLinks, parseInline, lineSpans } from "./links";
 export { leanCanvasTemplate, toLang, SLOT_LABELS, type Lang } from "./i18n";
 export { LIGHT_THEME, DARK_THEME, resolveTheme, resolveSkin, slotPaint, applyCorner, skinSurface, skinLook, skinFont } from "./skin";

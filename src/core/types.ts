@@ -15,7 +15,7 @@ export type SlotKey = (typeof SLOT_KEYS)[number];
 export const STATUSES = ["unverified", "testing", "validated", "invalidated"] as const;
 export type Status = (typeof STATUSES)[number];
 
-export const SKIN_NAMES = ["note", "worksheet", "cards", "mint", "editorial", "pastel", "comic", "sketch", "form"] as const;
+export const SKIN_NAMES = ["note", "worksheet", "cards", "mint", "editorial", "pastel", "comic", "sketch", "form", "doodle"] as const;
 export type SkinName = (typeof SKIN_NAMES)[number];
 
 /** auto: the skin's own corners / round, square: override them (box skins only, not editorial or sketch). */
@@ -66,6 +66,8 @@ export interface LeanCanvasDoc {
   mode?: ModeName;
   /** Corner shape written in the block; undefined means "use the plugin default". */
   corner?: CornerName;
+  /** Color for risky items, written as `risk_color:`; undefined means the default warning color. */
+  riskColor?: string;
   sourceKind: "native" | "skill";
   slots: Record<SlotKey, SlotContent>;
 }

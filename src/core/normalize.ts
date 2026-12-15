@@ -17,7 +17,10 @@ import {
 } from "./types";
 import type { ParseMessages } from "./i18n";
 
-const TOP_KEYS = new Set(["title", "version", "date", "skin", "mode", "corner", "blocks", "canvas", "meta"]);
+const TOP_KEYS = new Set(["title", "version", "date", "skin", "mode", "corner", "risk_color", "blocks", "canvas", "meta"]);
+/** Colors go into style attributes as they are, so only these plain forms are let through. */
+const CSS_COLOR = /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgb|hsl)a?\([0-9.,%\s/]+\))$/i;
+
 const SKILL_TOP = new Set([
   "meta",
   "canvas",
@@ -146,6 +149,11 @@ export function normalizeYaml(
     });
   }
   if (corner) doc.corner = corner;
+  if (top.risk_color !== undefined && top.risk_color !== null) {
+    const color = String(top.risk_color).trim();
+    if (CSS_COLOR.test(color)) doc.riskColor = color;
+    else diagnostics.push({ severity: "warning", message: t.badColor("risk_color", color) });
+  }
   if (typeof top.title === "string" || typeof top.title === "number") doc.title = String(top.title);
   if (typeof top.version === "string" || typeof top.version === "number") doc.version = String(top.version);
   if (typeof top.date === "string" || typeof top.date === "number") doc.date = String(top.date);

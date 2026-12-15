@@ -268,7 +268,7 @@ describe("layout and render", () => {
     expect(a.svg).toBe(b.svg);
     expect(a.html).toContain('data-slot="problem"');
     expect(a.html).toContain('data-slot="revenue_streams"');
-    expect(a.html).toContain("validated · low");
+    expect(a.html).toContain('title="status: validated" aria-label="status: validated">✓</span>');
     expect(a.html).not.toContain("[validated, risk:low]");
     expect(a.html).not.toContain("is-validated");
     expect(a.svg).not.toContain('height="28"');
@@ -502,5 +502,61 @@ describe("parseInline", () => {
     expect(result.svg).toContain('font-weight="700"');
     expect(result.svg).toContain("line-through");
     expect(result.svg).toContain(">under</tspan>");
+  });
+
+  it("shows testing in italics, invalidated struck out, and risk in the warning color", () => {
+    const source = `blocks:
+  problem:
+    items:
+      - text: Leaning idea
+        status: testing
+      - text: Dropped idea
+        status: invalidated
+        risk: high
+      - text: Scary idea
+        risk: high
+      - text: Watch this
+        risk: medium
+`;
+    const result = render(source);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.html).toContain('<li style="font-style:italic">Leaning idea');
+    expect(result.html).toContain("<s>Dropped idea</s>");
+    expect(result.html).toContain('<li style="color:#c2362f">Scary idea');
+    expect(result.html).toContain('style="color:#c2362f;font-weight:700;-webkit-text-stroke:0.5px currentColor" title="risk: medium" aria-label="risk: medium">△</span>');
+    expect(result.html).toContain('title="status: testing" aria-label="status: testing">◐</span>');
+    expect(result.html).not.toMatch(/>(testing|high|medium)</);
+    // The symbols must not reuse lc-mark, which draws a skin's big box number.
+    expect(result.html).not.toContain('class="lc-mark"');
+    expect(result.svg).toContain('font-weight="700" stroke="#c2362f" stroke-width="0.5">▲</tspan>');
+    expect(result.svg).toContain('font-style="italic"');
+    expect(result.svg).toContain('fill="#c2362f"');
+  });
+
+  it("takes the warning color from risk_color, quoted or bare", () => {
+    for (const value of ["'#ff2211'", "#ff2211 # my red"]) {
+      const result = render(`risk_color: ${value}\nblocks:\n  problem:\n    items:\n      - text: Scary\n        risk: high\n`);
+      expect(result.diagnostics).toEqual([]);
+      expect(result.html).toContain('<li style="color:#ff2211">Scary');
+      expect(result.html).not.toContain("#c2362f");
+    }
+    const bad = render(`risk_color: "red; background:url(x)"\nblocks:\n  problem:\n    - text: Scary\n      risk: high\n`);
+    expect(bad.diagnostics.map((d) => d.message).join()).toContain("risk_color");
+    expect(bad.html).not.toContain("url(x)");
+  });
+
+  it("draws a doodle by each label and sub-area label on the doodle skin", () => {
+    const result = renderLeanCanvas(native.replace('skin: "note"', 'skin: "doodle"'), {
+      theme: LIGHT_THEME,
+      measure: approxMeasure,
+      width: 960,
+    });
+    expect(result.skin).toBe("doodle");
+    expect(result.diagnostics).toEqual([]);
+    // Nine boxes plus the three sub-areas the example fills in.
+    expect(result.html?.match(/class="lc-doodle"/g)).toHaveLength(12);
+    expect(result.svg?.match(/<g transform="translate\([\d. ]+\) scale\(/g)).toHaveLength(12);
+    expect(skinsFor("free")).not.toContain("doodle");
+    expect(skinsFor("pro")).toContain("doodle");
   });
 });

@@ -75,6 +75,26 @@ Three boxes also have a sub-area, drawn at the bottom of the box under a dashed 
 
 Sub-areas are optional, and their items take `status` and `risk` like any other item. As a shorthand, a box without a sub-area can also be written as a plain list, without `items:`.
 
+`status` and `risk` show as symbols after the item, so they never read as part of its text, and also change how the item looks:
+
+| Value | Symbol | Item |
+| --- | --- | --- |
+| `status: unverified` | (none) | as written |
+| `status: testing` | ◐ | italics |
+| `status: validated` | ✓ (accent color) | as written |
+| `status: invalidated` | ✕ | struck out and faded |
+| `risk: high` | ▲ (warning color) | warning color |
+| `risk: medium` | △ (warning color) | as written |
+| `risk: low` | ▽ | as written |
+
+Any other `risk` value is shown as written. Hover over a symbol to see its value. To use your own warning color, set `risk_color:` at the top of the block:
+
+```yaml
+risk_color: "#d9480f"
+blocks:
+  ...
+```
+
 Recommended writing order is the comment numbers in the inserted template. Slot position does not depend on key order.
 
 ## Agent Skill YAML

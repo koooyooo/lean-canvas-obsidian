@@ -202,9 +202,30 @@ function tokenize(text: string): string[] {
   return tokens;
 }
 
+/** Symbols for status and risk, so they do not read as part of the item's text. unverified is the default and shows nothing. */
+export const STATUS_MARKS: Record<string, string> = { testing: "◐", validated: "✓", invalidated: "✕" };
+export const RISK_MARKS: Record<string, string> = { high: "▲", medium: "△", low: "▽" };
+
+export interface MetaPart {
+  kind: "status" | "risk";
+  /** The status or risk as written, for tooltips. */
+  value: string;
+  /** What is drawn: a symbol, or the risk text itself when it is not low / medium / high. */
+  mark: string;
+}
+
+export function metaParts(status?: string, risk?: string): MetaPart[] {
+  const parts: MetaPart[] = [];
+  const s = status && STATUS_MARKS[status];
+  if (s) parts.push({ kind: "status", value: status, mark: s });
+  const r = risk?.trim();
+  if (r) parts.push({ kind: "risk", value: r, mark: RISK_MARKS[r.toLowerCase()] ?? r });
+  return parts;
+}
+
 export function itemMeta(status?: string, risk?: string): string {
-  const bits = [status, risk].filter(Boolean);
-  return bits.length ? ` ${bits.join(" · ")}` : "";
+  const parts = metaParts(status, risk);
+  return parts.length ? ` ${parts.map((p) => p.mark).join(" ")}` : "";
 }
 
 export { SLOT_LABELS };

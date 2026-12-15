@@ -47,7 +47,12 @@ export function quoteRiskyScalars(source: string): string {
     /^([ \t]*(?:- +)?(?:text|headline|high_level_concept):[ \t]+)(?!["'|>#])(.*?:[ \t].*?)([ \t]+#.*)?[ \t]*$/gm,
     (_, head: string, value: string, comment = "") => `${head}${quote(value)}${comment}`,
   );
-  return colon.replace(/^([ \t]*- +)(?!["'|])([*&!].*)$/gm, (_, head: string, value: string) => `${head}${quote(value)}`);
+  // `risk_color: #d9480f` would be a YAML comment, so quote a bare hex color.
+  const color = colon.replace(
+    /^(risk_color:[ \t]+)(#[0-9A-Fa-f]{3,8})([ \t]+#.*)?[ \t]*$/gm,
+    (_, head: string, value: string, comment = "") => `${head}${quote(value)}${comment}`,
+  );
+  return color.replace(/^([ \t]*- +)(?!["'|])([*&!].*)$/gm, (_, head: string, value: string) => `${head}${quote(value)}`);
 }
 
 export function quoteLeadingWikiLinks(source: string): string {

@@ -74,6 +74,8 @@ export interface SkinLook {
   dot: boolean;
   /** A printed header with fields to fill in (project, date, iteration), shown even when empty. */
   fields: boolean;
+  /** A small hand-drawn doodle at the right of each label and sub-area label. */
+  doodle: boolean;
 }
 
 export interface SlotPaint {
@@ -98,6 +100,8 @@ export interface SlotPaint {
   badgeText?: string;
   /** Group dot before the label, when the look draws one. */
   dot?: string;
+  /** Accent color of the doodle by the label; its lines take the header color. */
+  doodle?: string;
 }
 
 export interface SkinSurface {
@@ -135,6 +139,7 @@ const BASE: SkinLook = {
   pen: false,
   dot: false,
   fields: false,
+  doodle: false,
 };
 
 const CARDS: SkinLook = {
@@ -201,6 +206,21 @@ const LOOKS: Record<SkinName, SkinLook> = {
     hand: true,
   },
   note: BASE,
+  doodle: {
+    ...BASE,
+    headerH: 40,
+    lineH: 20,
+    titleH: 50,
+    labelSize: 14,
+    labelWeight: 700,
+    titleSize: 20,
+    titleWeight: 750,
+    radius: 0,
+    frameWidth: 1.5,
+    titleRule: 1.5,
+    label: "plain",
+    doodle: true,
+  },
   worksheet: {
     ...BASE,
     headerH: 46,
@@ -340,6 +360,9 @@ export function skinSurface(skin: SkinName, theme: Theme): SkinSurface {
       const ink = formInk(theme);
       return { background: theme.background, border: ink.line, titleText: ink.print, titleMeta: theme.muted };
     }
+    case "doodle":
+      // Near-black lines, as on a printed sheet.
+      return { background: theme.background, border: mixColor(theme.text, theme.background, 0.8), ...plain };
   }
 }
 
@@ -381,6 +404,9 @@ export function slotPaint(skin: SkinName, key: SlotKey, theme: Theme): SlotPaint
   switch (skin) {
     case "note":
       return { fill: theme.background, headerText: uvp ? theme.accent : theme.muted };
+    case "doodle":
+      // Black ink and one blue, like a marker sketch on a printed sheet.
+      return { fill: theme.background, headerText: theme.text, doodle: dark ? "#7aa7ff" : "#2563c9" };
     case "worksheet":
       return {
         fill: uvp ? shade(theme, dark ? 0.04 : -0.025) : theme.background,
@@ -503,6 +529,14 @@ export function slotPaint(skin: SkinName, key: SlotKey, theme: Theme): SlotPaint
       };
     }
   }
+}
+
+/**
+ * The warning color for risky items, used unless the block sets `risk_color:`. A deep brick red on light themes,
+ * so red item text still reads on white, and a soft coral on dark ones.
+ */
+export function riskColorFor(theme: Theme): string {
+  return isDark(theme) ? "#f28b82" : "#c2362f";
 }
 
 /** The theme background moved toward white (positive) or black (negative). */

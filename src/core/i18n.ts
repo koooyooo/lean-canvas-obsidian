@@ -16,6 +16,7 @@ export interface ParseMessages {
   notString(path: string): string;
   badStatus(path: string, value: string): string;
   badChoice(key: "skin" | "mode" | "corner", allowed: readonly string[], value: string): string;
+  badColor(key: string, value: string): string;
   tabs(moreLines: number): string;
 }
 
@@ -33,6 +34,8 @@ const EN: ParseMessages = {
     `${path}: status must be unverified / testing / validated / invalidated (\`${value}\` is ignored).`,
   badChoice: (key, allowed, value) =>
     `${key} must be one of ${allowed.join(" / ")} (\`${value}\` is ignored; the default ${key} is used).`,
+  badColor: (key, value) =>
+    `${key} must be a color such as '#d9480f', a color name, or rgb() (\`${value}\` is ignored; the default color is used).`,
   tabs: (more) =>
     `Tabs are used for indentation${more > 0 ? ` (and on ${more} more line${more > 1 ? "s" : ""})` : ""}. ` +
     `YAML needs spaces.`,
@@ -52,6 +55,8 @@ const JA: ParseMessages = {
     `${path}: status は unverified / testing / validated / invalidated のいずれかです（\`${value}\` は無視）。`,
   badChoice: (key, allowed, value) =>
     `${key} は ${allowed.join(" / ")} のいずれかです（\`${value}\` は無視して既定の ${key} で描画）。`,
+  badColor: (key, value) =>
+    `${key} は '#d9480f' のような色、色の名前、rgb() のいずれかで書いてください（\`${value}\` は無視して既定の色で描画）。`,
   tabs: (more) =>
     `インデントにタブ文字が使われています${more > 0 ? `（ほか ${more} 行）` : ""}。YAML ではスペースで字下げしてください。`,
 };

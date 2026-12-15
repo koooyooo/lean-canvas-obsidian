@@ -38,6 +38,7 @@ const EN: UiText = {
     comic: "Comic (manga panels with bold ink frames)",
     sketch: "Sketch (hand-drawn whiteboard with tape labels)",
     form: "Form (printed form filled in by pen)",
+    doodle: "Doodle (plain grid with a hand-drawn doodle in each box)",
   },
   modes: {
     auto: "Auto (follow the Obsidian theme)",
@@ -83,6 +84,7 @@ const JA: UiText = {
     comic: "Comic（太い枠線で区切った漫画のコマ割り）",
     sketch: "Sketch（手描きのホワイトボードにテープのラベル）",
     form: "Form（ペンで書き込んだ印刷の記入用紙）",
+    doodle: "Doodle（シンプルな罫線に、枠ごとの手描きのイラスト）",
   },
   modes: {
     auto: "自動（Obsidian のテーマに合わせる）",

@@ -18,6 +18,7 @@ export const SKIN_EDITIONS: Record<SkinName, Edition> = {
   comic: "pro",
   sketch: "pro",
   form: "pro",
+  doodle: "pro",
 };
 
 /** Set by esbuild's `define` from the EDITION environment variable at build time; absent under tests. */

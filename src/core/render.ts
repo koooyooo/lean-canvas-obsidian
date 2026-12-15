@@ -1,7 +1,8 @@
 import { FORM_TEXT, GROUP_LABELS, SLOT_HINTS, SLOT_LABELS, SUB_LABELS } from "./i18n";
-import { SUB_HEAD, itemMeta, layoutCanvas, wrapItemLines } from "./layout";
+import { SUB_HEAD, itemMeta, layoutCanvas, metaParts, wrapItemLines, type MetaPart } from "./layout";
+import { doodleHtml, doodleSvg } from "./icons";
 import { escapeHtml, escapeXml, lineSpans, parseInline, type Span } from "./links";
-import { GROUP_KEYS, HAND_FONT, PEN_FONT, SLOT_ORDER, formHeadingFont, skinFont, skinLook, skinSurface, slotPaint, type SkinLook, type SlotPaint } from "./skin";
+import { GROUP_KEYS, HAND_FONT, riskColorFor, PEN_FONT, SLOT_ORDER, formHeadingFont, skinFont, skinLook, skinSurface, slotPaint, type SkinLook, type SlotPaint } from "./skin";
 import type { CanvasItem, CanvasLayout, CornerName, LeanCanvasDoc, MeasureText, SkinName, SlotKey, Theme } from "./types";
 
 export function renderHtml(
@@ -36,9 +37,9 @@ export function renderHtml(
         `<section class="lc-slot lc-${box.key}" data-slot="${box.key}" ` +
         `style="grid-area:${gridArea(box.key)};min-height:${Math.round(box.h)}px;background:${colors.fill};${tone}${frame}">` +
         mark +
-        `<div class="lc-h" style="color:${colors.headerText};font-size:${look.labelSize}px;font-weight:${look.labelWeight};${look.hand ? `font-family:${escapeHtml(HAND_FONT)};` : ""}">${look.dot && colors.dot ? `<span class="lc-dot" style="background:${colors.dot}"></span>` : ""}${escapeHtml(labelText(box.key, look))}${badge}</div>` +
+        `<div class="lc-h" style="color:${colors.headerText};font-size:${look.labelSize}px;font-weight:${look.labelWeight};${look.hand ? `font-family:${escapeHtml(HAND_FONT)};` : ""}">${look.dot && colors.dot ? `<span class="lc-dot" style="background:${colors.dot}"></span>` : ""}${escapeHtml(labelText(box.key, look))}${badge}${look.doodle && colors.doodle ? doodleHtml(box.key, colors.headerText, colors.doodle, 24) : ""}</div>` +
         hint +
-        `<div class="lc-b" style="color:${colors.body ?? theme.text}">${slotBody(doc, box.key, colors.accent ?? theme.accent, colors.muted ?? theme.muted)}</div>` +
+        `<div class="lc-b" style="color:${colors.body ?? theme.text}">${slotBody(doc, box.key, colors.accent ?? theme.accent, colors.muted ?? theme.muted, doc.riskColor ?? riskColorFor(theme), look.doodle ? colors : undefined)}</div>` +
         `</section>`
       );
     })
@@ -125,9 +126,9 @@ export function renderSvg(
       if (look.label === "plain" || look.label === "badge" || look.label === "caps") labelY = box.y + 22;
       if (look.label === "index") labelY = box.y + look.topRule + 18;
       let size = look.labelSize;
-      if (look.label === "badge" || look.label === "caps") {
-        // Shrink a long name rather than run past the box or into the number badge.
-        const room = box.w - look.pad * 2 - (look.label === "badge" ? 26 : 0);
+      if (look.label === "badge" || look.label === "caps" || look.doodle) {
+        // Shrink a long name rather than run past the box or into the number badge or doodle.
+        const room = box.w - look.pad * 2 - (look.label === "badge" ? 26 : look.doodle ? 32 : 0);
         const caps = look.label === "caps" ? 1.38 : 1.1;
         const need = measure(labelText(box.key, look), `${look.labelWeight} ${size}px ${fontFamily}`) * caps;
         if (need > room) size = Math.max(9.5, Math.floor((size * room) / need * 2) / 2);
@@ -140,6 +141,9 @@ export function renderSvg(
       parts.push(
         `<text x="${labelX}" y="${labelY}" fill="${escapeXml(colors.headerText)}" font-size="${size}" font-weight="${look.labelWeight}"${tracking} font-family="${look.hand ? escapeXml(HAND_FONT) : print}">${label}</text>`,
       );
+    }
+    if (look.doodle && colors.doodle) {
+      parts.push(doodleSvg(box.key, colors.headerText, colors.doodle, box.x + box.w - look.pad - 24, box.y + 7, 24));
     }
     if (look.label === "badge" && colors.badge) {
       const cx = box.x + box.w - look.pad - 9;
@@ -161,16 +165,17 @@ export function renderSvg(
     }
     const accent = colors.accent ?? theme.accent;
     const muted = colors.muted ?? theme.muted;
+    const risk = doc.riskColor ?? riskColorFor(theme);
     const body = escapeXml(colors.body ?? theme.text);
     const inner = box.w - look.pad * 2;
     const text = (y: number, line: string) =>
       `<text x="${box.x + look.pad}" y="${y}" fill="${body}" font-size="${look.bodySize}" font-family="${family}">${line}</text>`;
     const slot = doc.slots[box.key];
     // The sub-area hangs from the bottom of the box, as on the printed worksheet.
-    const subLines = slot.sub ? itemLines(slot.sub.items, inner, measure, font, accent, muted) : [];
+    const subLines = slot.sub ? itemLines(slot.sub.items, inner, measure, font, accent, muted, risk) : [];
     const subTop = slot.sub ? box.y + box.h - look.pad - subLines.length * look.lineH - SUB_HEAD + 6 : box.y + box.h;
     const firstY = box.y + look.headerH + look.pad + look.bodySize - 3;
-    itemLines(slot.items, inner, measure, font, accent, muted).forEach((line, i) => {
+    itemLines(slot.items, inner, measure, font, accent, muted, risk).forEach((line, i) => {
       const y = firstY + i * look.lineH;
       if (y > subTop - 6) return;
       parts.push(text(y, line));
@@ -178,8 +183,13 @@ export function renderSvg(
     if (slot.sub) {
       parts.push(
         `<line x1="${box.x + look.pad}" y1="${subTop}" x2="${box.x + box.w - look.pad}" y2="${subTop}" stroke="${escapeXml(muted)}" stroke-opacity="0.55" stroke-dasharray="3 3"/>`,
-        `<text x="${box.x + look.pad}" y="${subTop + 17}" fill="${escapeXml(muted)}" font-size="10.5" font-weight="650" letter-spacing="0.3" font-family="${print}">${escapeXml(SUB_LABELS[slot.sub.key])}</text>`,
+        look.doodle
+          ? `<text x="${box.x + look.pad}" y="${subTop + 19}" fill="${escapeXml(colors.headerText)}" font-size="12.5" font-weight="700" font-family="${print}">${escapeXml(SUB_LABELS[slot.sub.key])}</text>`
+          : `<text x="${box.x + look.pad}" y="${subTop + 17}" fill="${escapeXml(muted)}" font-size="10.5" font-weight="650" letter-spacing="0.3" font-family="${print}">${escapeXml(SUB_LABELS[slot.sub.key])}</text>`,
       );
+      if (look.doodle && colors.doodle) {
+        parts.push(doodleSvg(slot.sub.key, colors.headerText, colors.doodle, box.x + box.w - look.pad - 20, subTop + 4, 20));
+      }
       const subFirst = subTop + SUB_HEAD - 6 + look.bodySize - 3;
       subLines.forEach((line, i) => parts.push(text(subFirst + i * look.lineH, line)));
     }
@@ -453,24 +463,66 @@ function line(x1: number, y1: number, x2: number, y2: number, stroke: string, wi
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}"/>`;
 }
 
-function slotBody(doc: LeanCanvasDoc, key: SlotKey, accent: string, muted: string): string {
+function slotBody(doc: LeanCanvasDoc, key: SlotKey, accent: string, muted: string, risk: string, doodle?: SlotPaint): string {
   const slot = doc.slots[key];
-  const items = itemsHtml(slot.items, accent, muted);
+  const items = itemsHtml(slot.items, accent, muted, risk);
   const list = items ? `<ul>${items}</ul>` : `<p class="lc-empty"> </p>`;
   const sub = slot.sub
     ? `<div class="lc-sub lc-sub-${slot.sub.key}" style="border-color:${muted}">` +
-      `<div class="lc-sk" style="color:${muted}">${escapeHtml(SUB_LABELS[slot.sub.key])}</div>` +
-      `<ul>${itemsHtml(slot.sub.items, accent, muted)}</ul></div>`
+      `<div class="lc-sk" style="color:${doodle ? doodle.headerText : muted}">${escapeHtml(SUB_LABELS[slot.sub.key])}` +
+      `${doodle?.doodle ? doodleHtml(slot.sub.key, doodle.headerText, doodle.doodle, 20) : ""}</div>` +
+      `<ul>${itemsHtml(slot.sub.items, accent, muted, risk)}</ul></div>`
     : "";
   return list + sub;
 }
 
-function itemsHtml(items: CanvasItem[], accent: string, muted: string): string {
+/** How an item's status and risk show: testing leans, invalidated is struck out, high risk is in the warning color. */
+interface ItemPaint {
+  italic: boolean;
+  strike: boolean;
+  /** Text color, when it differs from the box's body color. */
+  color?: string;
+  parts: MetaPart[];
+  /** Color and weight of each status / risk symbol. */
+  partColor(part: MetaPart): string;
+  partBold(part: MetaPart): boolean;
+}
+
+export function itemPaint(item: CanvasItem, accent: string, muted: string, risk: string): ItemPaint {
+  const level = item.risk?.trim().toLowerCase();
+  const dropped = item.status === "invalidated";
+  const high = level === "high" && !dropped;
+  const warn = (high || level === "medium") && !dropped;
+  return {
+    italic: item.status === "testing",
+    strike: dropped,
+    color: dropped ? muted : high ? risk : undefined,
+    parts: metaParts(item.status, item.risk),
+    partColor: (part) =>
+      part.kind === "risk" ? (warn ? risk : muted) : part.value === "validated" ? accent : muted,
+    // Symbols are thin at body size, so they are all set in bold.
+    partBold: () => true,
+  };
+}
+
+function itemsHtml(items: CanvasItem[], accent: string, muted: string, risk: string): string {
   return items
     .map((item) => {
-      const meta = itemMeta(item.status, item.risk).trim();
-      const suffix = meta ? ` <span class="lc-meta" style="color:${muted}">${escapeHtml(meta)}</span>` : "";
-      return `<li>${richHtml(item.text, accent)}${suffix}</li>`;
+      const paint = itemPaint(item, accent, muted, risk);
+      const marks = paint.parts.map((part) => {
+        // Symbol glyphs rarely have a bold face, so a hairline outline in the same color thickens them.
+        const style = `color:${paint.partColor(part)}${paint.partBold(part) ? ";font-weight:700;-webkit-text-stroke:0.5px currentColor" : ""}`;
+        const label = `${part.kind}: ${part.value}`;
+        return `<span class="lc-flag" style="${style}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${escapeHtml(part.mark)}</span>`;
+      });
+      const suffix = marks.length ? ` <span class="lc-meta">${marks.join(" ")}</span>` : "";
+      const style = [
+        paint.italic ? "font-style:italic" : "",
+        paint.color ? `color:${paint.color}` : "",
+      ].filter(Boolean);
+      const attr = style.length ? ` style="${style.join(";")}"` : "";
+      const text = richHtml(item.text, accent);
+      return `<li${attr}>${paint.strike ? `<s>${text}</s>` : text}${suffix}</li>`;
     })
     .join("");
 }
@@ -501,13 +553,15 @@ function itemLines(
   font: string,
   accent: string,
   muted: string,
+  risk: string,
 ): string[] {
   const lines: string[] = [];
   for (const item of items) {
     const rich = parseInline(item.text);
     const meta = itemMeta(item.status, item.risk);
+    const paint = itemPaint(item, accent, muted, risk);
     for (const line of wrapItemLines(rich.text, meta, width, measure, font)) {
-      lines.push(svgLine(line, rich, accent, muted, meta));
+      lines.push(svgLine(line, rich, accent, paint, meta));
     }
   }
   return lines;
@@ -517,18 +571,36 @@ function svgLine(
   line: string,
   rich: ReturnType<typeof parseInline>,
   accent: string,
-  muted: string,
+  paint: ItemPaint,
   meta = "",
 ): string {
   const metaText = meta.trim();
+  const marks = () =>
+    paint.parts
+      .map((part) => {
+        const color = escapeXml(paint.partColor(part));
+        const bold = paint.partBold(part) ? ` font-weight="700" stroke="${color}" stroke-width="0.5"` : "";
+        return `<tspan fill="${color}"${bold}>${escapeXml(part.mark)}</tspan>`;
+      })
+      .join(" ");
   if (meta && line.endsWith(meta)) {
     const body = line.slice(0, line.length - meta.length);
-    return `${paintBody(body, rich, accent)}<tspan fill="${escapeXml(muted)}">${escapeXml(meta)}</tspan>`;
+    return `${bodySpan(paintBody(body, rich, accent), paint)} ${marks()}`;
   }
+  if (metaText && line === metaText) return marks();
   if (metaText && rich.text.indexOf(line) < 0 && metaText.includes(line)) {
-    return `<tspan fill="${escapeXml(muted)}">${escapeXml(line)}</tspan>`;
+    return `<tspan fill="${escapeXml(paint.partColor(paint.parts[0]))}">${escapeXml(line)}</tspan>`;
   }
-  return paintBody(line, rich, accent);
+  return bodySpan(paintBody(line, rich, accent), paint);
+}
+
+function bodySpan(inner: string, paint: ItemPaint): string {
+  const attrs = [
+    paint.italic ? `font-style="italic"` : "",
+    paint.strike ? `text-decoration="line-through"` : "",
+    paint.color ? `fill="${escapeXml(paint.color)}"` : "",
+  ].filter(Boolean);
+  return attrs.length && inner ? `<tspan ${attrs.join(" ")}>${inner}</tspan>` : inner;
 }
 
 function paintBody(body: string, rich: ReturnType<typeof parseInline>, accent: string): string {

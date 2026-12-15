@@ -438,3 +438,32 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Doodle: a plain printed grid, sentence-case labels, and a hand-drawn doodle at the right of each label. */
+.lc-canvas.is-skin-doodle .lc-h,
+.lc-canvas.is-skin-doodle .lc-sk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.lc-canvas.is-skin-doodle .lc-h {
+  padding: 10px 14px 0;
+}
+
+.lc-canvas.is-skin-doodle .lc-h::after {
+  display: none;
+}
+
+.lc-canvas.is-skin-doodle .lc-sk {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.lc-doodle {
+  flex: none;
+  overflow: visible;
+}
